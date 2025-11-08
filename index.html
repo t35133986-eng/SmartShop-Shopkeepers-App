@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SmartShop – Shopkeepers App</title>
+<link rel="preconnect" href="https://fonts.googleap   is.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+  :root{
+    --bg:#0b1020; --card:#121831; --muted:#8088a2; --text:#e9eefb; --accent:#6aa3ff; --accent-2:#8bffda; --warn:#ffcc66; --danger:#ff6b6b; --ok:#5bd38d;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0a0f1d,#090e1c 40%,#060912);color:var(--text)}
+  header{position:sticky;top:0;z-index:5;background:rgba(9,14,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1a2344}
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand b{font-size:1.1rem;letter-spacing:.3px}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#0f1530;border:1px solid #1e2750;color:#cbd6ff}
+  footer {
+  padding: 40px 20px;
+color: white;
+text-align: center;
+background-color: #0b1d38;
+max-width: 1000px;
+margin-top: 160px;
+}
+p a {
+  color: #fff;
+  font-size: 12px;
+  text-decoration: none;
+  font-size: 17px;
+}
+p a:hover {
+  text-decoration: underline;
+}
+#xxx {
+  line-height: 30px;
+  font-weight: lighter;
+}
+#tools {
+  font-size: 30px;
+}
+#year {
+  font-size: 30px;
+}
+.footer {
+  font-size: 24px;
+}
+  .chip.small{padding:6px 10px;font-size:.85rem}
+  .grid{display:grid;gap:16px}
+  @media(min-width:900px){ .grid.cols-3{grid-template-columns:1.2fr 1fr 1fr} .grid.cols-2{grid-template-columns:1fr 1fr} }
+  .card{background:var(--card);border:1px solid #1c254a;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card .hd{padding:14px 16px;border-bottom:1px solid #1b2347;display:flex;align-items:center;justify-content:space-between}
+  .card .bd{padding:16px}
+  .kpi{display:flex;align-items:center;justify-content:space-between}
+  .kpi .v{font-size:1.5rem;font-weight:700}
+  .low{color:var(--warn)} .bad{color:var(--danger)} .good{color:var(--ok)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input,select,button,textarea{font:inherit;color:var(--text)}
+  input,select,textarea{background:#0d1330;border:1px solid #1b2450;border-radius:12px;padding:10px 12px;outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:#5f8dff;box-shadow:0 0 0 4px rgba(95,141,255,.15)}
+  .btn{background:linear-gradient(180deg,#3b63ff,#3155e5);border:none;border-radius:12px;padding:10px 14px;cursor:pointer}
+  .btn.secondary{background:#14204a}
+  .btn.warn{background:#3a2a00;border:1px solid #6d5200}
+  .btn.danger{background:#3a0f10;border:1px solid #6d1f22}
+  .btn.ghost{background:transparent;border:1px solid #27305c}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;border-bottom:1px solid #1b2347;text-align:left}
+  th{color:#b5c4ff;font-weight:600}
+  tr:hover td{background:#0f1533}
+  .tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:.8rem;border:1px solid #2b3569}
+  .hidden{display:none !important}
+  .right{margin-left:auto}
+  .pill{border:1px solid #2b3569;border-radius:999px;padding:8px 12px;background:#0f1533}
+  .footer{opacity:.7;padding:18px;text-align:center}
+  .notice{padding:10px 12px;border-radius:12px;background:#0d1637;border:1px dashed #2b3a7a;margin:12px 0}
+  .danger-txt{color:var(--danger)} .warn-txt{color:var(--warn)} .muted{color:var(--muted)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tabbar{display:flex;gap:8px;flex-wrap:wrap}
+  .tabbar .btn{background:#121a3f;border:1px solid #27305c}
+  .tabbar .btn.active{background:linear-gradient(180deg,#3b63ff,#3155e5)}
+  .printable{background:#fff;color:#111;padding:20px;border-radius:12px}
+  @media print{
+    body{background:#fff}
+    header,.no-print{display:none !important}
+    .printable{box-shadow:none;border:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 7h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z" stroke="#8bffda" stroke-width="1.5"/><path d="M7 7V6a5 5 0 1 1 10 0v1" stroke="#6aa3ff" stroke-width="1.5"/></svg>
+      <b>SmartShop</b>
+      <span class="chip small">Shopkeepers App</span>
+    </div>
+    <div class="right toolbar no-print">
+      <span id="lowStockBadge" class="chip small hidden">⚠️ Low stock alerts</span>
+      <!-- In header toolbar, after lowStockBadge -->
+<span id="netStatus" class="pill">Online</span>
+      <span id="userInfo" class="pill">Not signed in</span>
+      <button id="btnSignInGoogle" class="btn">Sign in with Google</button>
+      <button id="btnSignInTwitter" class="btn">Sign in with Twitter</button>
+      <button id="btnSignInGitHub" class="btn">Sign in with GitHub</button>
+      <button id="btnSignInYahoo" class="btn">Sign in with Yahoo</button>
+
+      
+      <!-- Phone Login -->
+<input id="phoneNumber" type="text" placeholder="+91 9876543210">
+<div id="recaptcha-container"></div>
+<button id="btnSendCode" class="btn">Send OTP</button>
+
+<input id="otpCode" type="text" placeholder="Enter OTP">
+<button id="btnVerifyCode" class="btn">Verify OTP</button>
+      <button id="btnSignInEmail" class="btn secondary">Email Sign-in</button>
+      <button id="btnSignOut" class="btn ghost hidden">Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Auth box -->
+  <section id="authBox" class="card">
+    <div class="hd"><span>Authentication</span></div>
+    <div class="bd">
+      <div class="grid cols-2">
+        <div>
+          <h3>Owner / Worker Sign-in (Email)</h3>
+          <div class="row">
+            <input id="email" placeholder="Email">
+            <input id="password" placeholder="Password" type="password">
+            <button id="emailLogin" class="btn">Sign In</button>
+            <button id="emailSignup" class="btn secondary">Create Account</button>
+          </div>
+          <div class="notice muted">Owner can later create <b>Worker</b> logins with limited access.</div>
+        </div>
+        <div>
+          <h3 class="row">Shop Settings</h3>
+          <div class="row">
+            <input id="shopName" placeholder="Shop Name (for bills)">
+            <input id="lowThreshold" type="number" min="0" value="5" placeholder="Low stock threshold (default 5)">
+            <button id="saveSettings" class="btn">Save Settings</button>
+          </div>
+          <small class="muted">Saved per account in cloud.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <div id="app" class="hidden">
+    <div class="row no-print" style="margin:16px 0">
+      <div class="tabbar">
+        <button class="btn active" data-tab="dashboard">Dashboard</button>
+        <button class="btn" data-tab="items">Items</button>
+        <button class="btn" data-tab="billing">Billing</button>
+        <button class="btn" data-tab="sales">Sales History</button>
+        <button class="btn" data-tab="reports">Reports</button>
+        <button class="btn" data-tab="users">Users & Roles</button>
+      </div>
+      <div class="right">
+        <input id="globalSearch" placeholder="🔎 Quick search items…" style="min-width:260px">
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <section id="tab-dashboard" class="grid cols-3">
+      <div class="card">
+        <div class="hd"><span>Today</span></div>
+        <div class="bd kpi">
+          <div><div class="muted">Sales</div><div id="kpiTodaySales" class="v">₹0</div></div>
+          <div><div class="muted">Profit</div><div id="kpiTodayProfit" class="v good">₹0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hd"><span>This Month</span></div>
+        <div class="bd kpi">
+          <div><div class="muted">Sales</div><div id="kpiMonthSales" class="v">₹0</div></div>
+          <div><div class="muted">Profit</div><div id="kpiMonthProfit" class="v good">₹0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hd"><span>Low Stock</span><div class="right no-print"><button id="exportReorder" class="btn ghost">Export Reorder CSV</button></div></div>
+        <div class="bd">
+          <div id="lowStockList" class="muted">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Items -->
+    <section id="tab-items" class="hidden">
+      <div class="card">
+        <div class="hd"><span>Items</span>
+          <div class="toolbar no-print">
+            <input id="itemSearch" placeholder="Search by name/category">
+            <select id="itemFilterCat"><option value="">All categories</option></select>
+            <button id="exportItems" class="btn ghost">Export CSV</button>
+            <!-- In Items header toolbar, next to Export CSV -->
+<input id="importFile" type="file" accept=".csv" class="hidden">
+<button id="importItemsBtn" class="btn">Import CSV</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="grid cols-2">
+            <div class="card">
+              <div class="hd"><span>Add / Edit Item</span></div>
+              <div class="bd grid cols-2">
+                <input id="iName" placeholder="Item name">
+                <input id="iCategory" placeholder="Category (e.g., Notebook)">
+                <input id="iPurchase" type="number" step="0.01" placeholder="Purchase price">
+                <input id="iPrice" type="number" step="0.01" placeholder="Selling price">
+                <input id="iQty" type="number" step="1" placeholder="Quantity in stock">
+                <input id="iSku" placeholder="SKU / Code (optional)">
+                <button id="addItem" class="btn">Save Item</button>
+                <button id="resetItemForm" class="btn secondary">Reset</button>
+                <input id="editingId" type="hidden">
+              </div>
+            </div>
+            <div class="card">
+              <div class="hd"><span>All Items</span></div>
+              <div class="bd" style="overflow:auto;max-height:460px">
+                <table id="itemsTable">
+                  <thead><tr><th>Name</th><th>Cat</th><th>Price</th><th>Qty</th><th>Actions</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="notice">Tip: Use search & filter to find items quickly (500+ items supported).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Billing -->
+    <section id="tab-billing" class="hidden">
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="hd"><span>Billing</span>
+            <div class="toolbar no-print">
+              <input id="billSearch" placeholder="Search item to add">
+              <!-- Add inside Billing card header toolbar (right below existing #billSearch input) -->
+<button id="saveDraft" class="btn secondary">Save Draft</button>
+<select id="draftsSelect" class="pill" style="min-width:180px"></select>
+<button id="loadDraft" class="btn ghost">Load Draft</button>
+<button id="deleteDraft" class="btn warn">Delete Draft</button>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="row">
+              <select id="billItemSelect"></select>
+              <input id="billQty" type="number" min="1" value="1" style="max-width:120px">
+              <button id="addToCart" class="btn">Add to Cart</button>
+              <div class="right">
+                <input id="customerName" placeholder="Customer name (optional)">
+                <!-- In Billing, below customerName input, add Pay Later -->
+<label class="pill" style="display:inline-flex;align-items:center;gap:8px;margin-left:8px">
+  <input id="payLater" type="checkbox"> Pay Later (Ledger)
+</label>
+              </div>
+              <!-- Barcode Billing -->
+<div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+  <input type="text" id="barcodeInput" placeholder="Scan or enter barcode" style="flex:1">
+  <button id="startCameraScan" class="btn ghost">📷</button>
+</div>
+<div id="reader" style="width:280px;display:none;margin-top:8px"></div>
+            </div>
+            <div style="overflow:auto;max-height:300px;margin-top:10px">
+              <table id="cartTable">
+                <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <input id="billDiscount" type="number" step="0.01" placeholder="Discount (₹)">
+              
+              <input id="billNotes" placeholder="Notes on bill (optional)">
+              <div class="right">
+                <span class="pill">Subtotal: <b id="subTotal">₹0</b></span>
+                <span class="pill">Discount: <b id="discTotal">₹0</b></span>
+                <span class="pill">Grand Total: <b id="grandTotal">₹0</b></span>
+              </div>
+            </div>
+            <div class="row no-print" style="margin-top:10px">
+              <button id="saveBill" class="btn">Save & Print Bill</button>
+              <button id="clearCart" class="btn secondary">Clear</button>
+              <!-- In Billing actions row (next to Save & Print / Clear) -->
+<button id="shareWhatsApp" class="btn ghost">Share via WhatsApp</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd"><span>Preview (Print / Download)</span> <div class="no-print"><button onclick="window.print()" class="btn ghost">Print</button></div></div>
+          <div class="bd">
+            <div id="invoice" class="printable">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <div>
+                  <h2 id="invShop">Shop Name</h2>
+                  <div class="muted" style="color:#444">Invoice</div>
+                </div>
+                <div>
+                  <div><b>Date:</b> <span id="invDate"></span></div>
+                  <div><b>Bill #</b> <span id="invNo"></span></div>
+                </div>
+              </div>
+              <div><b>Customer:</b> <span id="invCustomer">Walk-in</span></div>
+              <table style="width:100%;border-collapse:collapse;margin-top:10px">
+                <thead><tr><th align="left">Item</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+                <tbody id="invBody"></tbody>
+              </table>
+              <div style="display:flex;justify-content:flex-end;margin-top:10px">
+                <table>
+                  <tr><td>Subtotal</td><td id="invSub">₹0</td></tr>
+                  <tr><td>Discount</td><td id="invDisc">₹0</td></tr>
+                  <tr><td><b>Grand Total</b></td><td id="invGrand"><b>₹0</b></td></tr>
+                </table>
+              </div>
+              <div id="invNotes" style="margin-top:8px;color:#333"></div>
+              <p style="margin-top:14px;font-size:.9rem;color:#333">Thank you! No returns without bill.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sales History -->
+    <section id="tab-sales" class="hidden">
+      <div class="card">
+        <div class="hd"><span>Sales History</span>
+          <div class="toolbar no-print">
+            <input id="salesFrom" type="date">
+            <input id="salesTo" type="date">
+            <button id="filterSales" class="btn">Filter</button>
+            <button id="exportSales" class="btn ghost">Export CSV</button>
+            <!-- In Sales History card header toolbar (rightmost), add a button to view ledger -->
+<button id="viewLedger" class="btn ghost">View Ledger</button>
+          </div>
+        </div>
+        <div class="bd" style="overflow:auto;max-height:520px">
+          <table id="salesTable">
+            <thead><tr><th>Date</th><th>Bill #</th><th>Items</th><th>Sales (₹)</th><th>Profit (₹)</th><th>Cashier</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="tab-reports" class="hidden">
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="hd"><span>Daily Sales (Last 14 days)</span></div>
+          <div class="bd"><canvas id="chartDaily" height="180"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="hd"><span>Best Selling Products (Top 5)</span></div>
+          <div class="bd"><canvas id="chartTop" height="180"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="hd"><span>Totals</span><div class="right no-print"><button id="dailyClose" class="btn warn">Daily Closing</button></div></div>
+          <div class="bd">
+            <div class="row">
+              <span class="pill">Total Sales: <b id="rTotalSales">₹0</b></span>
+              <span class="pill">Total Profit: <b id="rTotalProfit">₹0</b></span>
+              <span class="pill">Bills: <b id="rBills">0</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Users & Roles -->
+    <section id="tab-users" class="hidden">
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="hd"><span>My Profile</span></div>
+          <div class="bd">
+            <div id="roleInfo" class="notice">Role: <b id="myRole">owner</b></div>
+            <div class="muted">Owner can see profit, create worker accounts. Workers can bill & update stock but can’t see profit or reports totals.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd"><span>Create Worker</span></div>
+          <div class="bd">
+            <div class="row">
+              <input id="wEmail" placeholder="Worker email">
+              <input id="wPass" placeholder="Temp password" type="password">
+              <button id="createWorker" class="btn">Create Worker</button>
+            </div>
+            <small class="muted">A new Auth user is created and assigned <b>worker</b> role for your shop.</small>
+            <div id="userList" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  
+  <!-- Add a lightweight modal at end of <main> (just before </main>) -->
+<div id="ledgerModal" class="card hidden" style="position:fixed;inset:10% 20%;z-index:50">
+  <div class="hd"><span>Customer Ledger (Open)</span><button id="closeLedger" class="btn ghost">Close</button></div>
+  <div class="bd" style="max-height:60vh;overflow:auto">
+    <table style="width:100%"><thead>
+      <tr><th>Customer</th><th>Bill #</th><th>Date</th><th>Amount</th><th></th></tr>
+    </thead><tbody id="ledgerBody"></tbody></table>
+  </div>
+</div>
+<br>
+<br>
+<br>
+<br>
+<br>
+
+  
+  
+</main>
+
+<footer class="app-footer" style="background:#121831; color:#eee; padding:30px 20px; margin-top:40px; font-family:Inter, sans-serif;">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; max-width:1200px; margin:0 auto;">
+    
+    <!-- About Section -->
+    <div style="flex:1 1 250px; margin:10px;">
+      <h3 style="margin-bottom:10px; color:#4dabf7;">SmartShop</h3>
+      <p style="font-size:14px; line-height:1.6;">
+        SmartShop helps shopkeepers manage stock, billing, sales, and reports in one place.
+        Secure data storage with Firebase, real-time access across devices, and role-based permissions.
+      </p>
+    </div>
+    
+    <!-- Features -->
+    <div style="flex:1 1 200px; margin:10px;">
+      <h4 style="margin-bottom:10px; color:#4dabf7;">Key Features</h4>
+      <ul style="list-style:none; padding:0; font-size:14px; line-height:1.8;">
+        <li>🛒 Billing & Invoicing</li>
+        <li>📦 Stock Management</li>
+        <li>💰 Profit & Loss Reports</li>
+        <li>📊 Sales & KPI Dashboard</li>
+        <li>📑 Draft Bills & Ledger</li>
+        <li>📈 Daily & Monthly Reports</li>
+        <li>👥 Owner & Worker Roles</li>
+      </ul>
+    </div>
+    
+    <!-- Tools -->
+    <div style="flex:1 1 200px; margin:10px;">
+      <h4 style="margin-bottom:10px; color:#4dabf7;">Tools</h4>
+      <ul style="list-style:none; padding:0; font-size:14px; line-height:1.8;">
+        <li>📥 CSV Import / Export</li>
+        <li>📋 Customer Ledger</li>
+        <li>📤 WhatsApp Bill Share</li>
+        <li>🔍 Global Search</li>
+        <li>⌨️ Keyboard Shortcuts</li>
+        <li>🌐 Offline Support</li>
+      </ul>
+    </div>
+    
+    <!-- Billing & Records -->
+    <div style="flex:1 1 200px; margin:10px;">
+      <h4 style="margin-bottom:10px; color:#4dabf7;">Billing & Records</h4>
+      <ul style="list-style:none; padding:0; font-size:14px; line-height:1.8;">
+        <li>📜 Pay Later (Ledger)</li>
+        <li>🎟 Discounts & Notes</li>
+        <li>🧾 Daily Closing (Z Report)</li>
+        <li>📑 Sales History Export</li>
+      </ul>
+    </div>
+    <br>
+    
+  </div>
+  <br>
+  <br>
+  <br>
+  <br>
+  <div id="footer">
+      <p id="tools">All Tools Made <i><strong>By MacBroker .Inc related to Cyber Security</strong></i></p>
+          <p><a href="https://voluble-moonbeam-e4be8e.netlify.app/">ARC Generator</a></p>
+          <p><a href="https://zippy-profiterole-9f2019.netlify.app/">BIMI Checker</a></p>
+          <p><a href="https://resonant-rolypoly-21f006.netlify.app/">Disposable Email Checker</a></p>
+          <p><a href="https://sunny-kitsune-b4b616.netlify.app/">DKIM Checker</a></p>
+          <p><a href="https://dulcet-blini-765f12.netlify.app/">DKIM Record Generator</a></p>
+          <p><a href="https://phenomenal-monstera-64e00e.netlify.app/">DMARC Record Generator</a></p>
+          <p><a href="https://rainbow-elf-5cb864.netlify.app/">DMARC Report Analyzer</a></p>
+          <p><a href="https://leafy-melomakarona-d9fe43.netlify.app/">DNS Record Lookup</a></p>
+          <p><a href="https://effervescent-taiyaki-a31d36.netlify.app/">DMARC Checker</a></p>
+          <p><a href="https://peaceful-malabi-6400a9.netlify.app/">Email Header Analyzer</a></p>
+          <p><a href="https://bejewelled-naiad-59850b.netlify.app/">GeoIp Locator</a></p>
+          <p><a href="https://astonishing-malasada-9dfb57.netlify.app/">Image Metadata Stripper</a></p>
+          <p><a href="https://lambent-souffle-0ac5b0.netlify.app/">URL Extender Tool</a></p>
+          <p><a href="https://tangerine-blini-7cf8ec.netlify.app/">MAC Address Checker</a></p>
+          <p><a href="https://snazzy-madeleine-8e4dd3.netlify.app/">MTA-STS Record Checker</a></p>
+          <p><a href="https://peaceful-nasturtium-f73f04.netlify.app/">MTA-STS Record Generator</a></p>
+          <p><a href="https://soft-fox-c46fd3.netlify.app/">MX Record Checker</a></p>
+          <p><a href="https://candid-malasada-483c15.netlify.app/">Password Strength Checker</a></p>
+          <p><a href="https://gorgeous-tanuki-6b8468.netlify.app/">Reverse DNS Lookup Tool</a></p>
+          <p><a href="https://idyllic-yeot-2c2d2b.netlify.app/">Robot Text Checker</a></p>
+          <p><a href="https://lustrous-bombolone-c77d04.netlify.app/">SPF Checker</a></p>
+          <p><a href="https://magnificent-nougat-c617a5.netlify.app/">SPF Flattener Tool</a></p>
+          <p><a href="https://roaring-horse-ffac33.netlify.app/">SPF Record Generator</a></p>
+          <p><a href="https://frabjous-biscotti-24e232.netlify.app/">CNAME Cloaking Detector</a></p>
+          <p><a href="https://magnificent-selkie-48d31b.netlify.app/">JS Obfuscation Analyzer</a></p>
+          <p><a href="https://exquisite-treacle-7ca104.netlify.app/"> Meta Redirect + IFrame Detector</a></p>
+          <p><a href="https://sage-cobbler-6b19af.netlify.app/">SSL Certificate Checker</a></p>
+          <p><a href="https://amazing-sorbet-12bc50.netlify.app/">SSL Labs Deep Scan</a></p>
+          <p><a href="https://shimmering-malabi-2a3d50.netlify.app/">TLS-RPT Record Checker</a></p>
+          <p><a href="https://verdant-pudding-a12373.netlify.app/">TLS-RPT Record Generator</a></p>
+          <p><a href="https://benevolent-puppy-4f8ecb.netlify.app/">Domain Information Checker</a></p>
+          <p><a href="https://velvety-cassata-24b671.netlify.app/">Subdomain Finder</a></p>
+          <p><a href="https://lively-crisp-4cb101.netlify.app/">JSON Web Token Checker</a></p>
+      </div>
+      <br>
+      <br>
+      <br>
+      <br>
+  <div style="text-align:center; margin-top:20px; font-size:25px; color:#aaa;">
+    <span>Made By MacBroker .Inc</span>
+  </div>
+  <div style="text-align:center; margin-top:40px; font-size:13px; color:#aaa;">
+    © <span id="year"></span> SmartShop. All rights reserved.
+  </div>
+  <br>
+  <br>
+  <div class="footer">© SmartShop — Data stored securely in Firebase. Multi-device access. Low stock alerts. Printable bills.</div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+<!-- Firebase & Chart.js CDN -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+/** =======================
+ *  🔌 Firebase Init
+ *  Paste your Firebase config below
+ *  ======================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDgmSEU6S94QKPTgQM2Gss8najJYQM8RKU",
+  authDomain: "smart-shop-for-shop.firebaseapp.com",
+  projectId: "smart-shop-for-shop",
+  storageBucket: "smart-shop-for-shop.firebasestorage.app",
+  messagingSenderId: "477960460594",
+  appId: "1:477960460594:web:5d6c9a99876aac60b4df2b"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db   = firebase.firestore();
+// ===== Offline persistence & network status =====
+
+db.settings({ cache: { type: 'persistent' } });
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmtMoney = n => "₹"+(Number(n||0)).toFixed(2).replace(/\.00$/,'');
+
+function setNetStatus(){
+  $('#netStatus').textContent = navigator.onLine ? 'Online' : 'Offline';
+  $('#netStatus').style.background = navigator.onLine ? '#0f1533' : '#3a2a00';
+}
+window.addEventListener('online', setNetStatus);
+window.addEventListener('offline', setNetStatus);
+setNetStatus();
+/** ========= Helpers ========= */
+
+const todayISO = () => new Date().toISOString().slice(0,10);
+const rand = (min, max) => Math.floor(Math.random()*(max-min+1))+min;
+const id = () => Math.random().toString(36).slice(2,10).toUpperCase();
+
+let state = {
+  user:null,
+  profile:null, // {role, shopName, lowThreshold}
+  items:[],
+  cart:[],
+  sales:[],
+  charts:{}
+};
+
+/** ========= Auth UI ========= */
+const userInfo = $('#userInfo');
+const btnGoogle = $('#btnSignInGoogle');
+const btnYahoo = $('#btnSignInYahoo');
+const btnTwitter = $('#btnSignInTwitter');
+const btnGitHub = $('#btnSignInGitHub');
+const btnEmail = $('#btnSignInEmail');
+const btnSignOut = $('#btnSignOut');
+
+btnGoogle.onclick = async () => {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  await auth.signInWithPopup(provider);
+};
+
+
+
+// === Phone Sign-In ===
+const btnSendOTP = $('#btnSendCode');
+const btnVerifyOTP = $('#btnVerifyCode');
+
+let confirmationResult; // will store verification
+
+// Step 1: Send OTP
+btnSendOTP.onclick = async () => {
+  const phoneNumber = $('#phoneNumber').value.trim();
+  if (!phoneNumber) return alert("Enter phone number with country code, e.g. +91XXXXXXXXXX");
+
+  // Setup reCAPTCHA
+  window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+    size: 'invisible'
+  });
+
+  try {
+    confirmationResult = await auth.signInWithPhoneNumber(phoneNumber, window.recaptchaVerifier);
+    alert("OTP sent to " + phoneNumber);
+  } catch (err) {
+    alert("Failed to send OTP: " + err.message);
+  }
+};
+
+// Step 2: Verify OTP
+btnVerifyOTP.onclick = async () => {
+  const code = $('#otpCode').value.trim();
+  if (!code) return alert("Enter the OTP you received");
+
+  try {
+    const result = await confirmationResult.confirm(code);
+    alert("Phone login successful! Welcome " + result.user.phoneNumber);
+  } catch (err) {
+    alert("OTP verification failed: " + err.message);
+  }
+};
+btnGitHub.onclick = async () => {
+  const provider = new firebase.auth.GithubAuthProvider();
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    alert("GitHub login failed: " + err.message);
+  }
+};
+btnYahoo.onclick = async () => {
+  const provider = new firebase.auth.OAuthProvider('yahoo.com');
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    alert("Yahoo login failed: " + err.message);
+  }
+};
+
+btnTwitter.onclick = async () => {
+  const provider = new firebase.auth.TwitterAuthProvider();
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    alert("Twitter login failed: " + err.message);
+  }
+};
+btnEmail.onclick = () => document.getElementById('email').focus();
+$('#emailLogin').onclick = async () => {
+  await auth.signInWithEmailAndPassword($('#email').value.trim(), $('#password').value);
+};
+$('#emailSignup').onclick = async () => {
+  const email = $('#email').value.trim(), pass = $('#password').value;
+  const cred = await auth.createUserWithEmailAndPassword(email, pass);
+  await db.collection('users').doc(cred.user.uid).set({
+    role:'owner', shopName:'My Shop', lowThreshold:5, createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  }, {merge:true});
+  alert('Account created. You are the Owner.');
+};
+
+$('#saveSettings').onclick = async () => {
+  if(!state.user) return;
+  await db.collection('users').doc(state.user.uid).set({
+    shopName: $('#shopName').value || 'My Shop',
+    lowThreshold: Number($('#lowThreshold').value||5)
+  }, {merge:true});
+  alert('Settings saved.');
+};
+
+btnSignOut.onclick = ()=>auth.signOut();
+
+auth.onAuthStateChanged(async (u)=>{
+  state.user = u;
+  if(!u){
+    userInfo.textContent = 'Not signed in';
+    $('#authBox').classList.remove('hidden');
+    $('#app').classList.add('hidden');
+    btnSignOut.classList.add('hidden');
+    return;
+  }
+  btnSignOut.classList.remove('hidden');
+  userInfo.textContent = u.email || u.displayName || u.uid;
+  $('#authBox').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  await ensureProfile();
+  try {
+    await boot();
+    // ensure default dashboard visible after boot
+    const defaultBtn = document.querySelector('.tabbar .btn[data-tab="dashboard"]');
+    if(defaultBtn) switchTab('dashboard', defaultBtn);
+  } catch(err) {
+    console.error('Boot failed:', err);
+  }
+});
+
+async function ensureProfile(){
+  const ref = db.collection('users').doc(state.user.uid);
+  const snap = await ref.get();
+  if(!snap.exists){
+    await ref.set({role:'owner', shopName:'My Shop', lowThreshold:5, createdAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+  }
+  state.profile = (await ref.get()).data();
+  $('#shopName').value = state.profile.shopName || 'My Shop';
+  $('#lowThreshold').value = state.profile.lowThreshold ?? 5;
+  $('#invShop').textContent = state.profile.shopName || 'My Shop';
+  $('#myRole').textContent = state.profile.role || 'owner';
+}
+
+/** ========= Data paths =========
+ * users/{uid}/items
+ * users/{uid}/sales
+ * users/{uid}/members
+ * users/{uid} -> profile
+ * =============================== */
+
+// SAFE col() - prevents accidental access before auth ready
+function col(path){
+  if(!state.user || !state.user.uid){
+    throw new Error('Attempted Firestore access before auth ready: ' + path);
+  }
+  return db.collection('users').doc(state.user.uid).collection(path);
+}
+
+// Diagnostic safeCall wrapper (prevents UI crash on permission errors)
+async function safeCall(name, fn){
+  try{
+    // console.info('[safeCall] START', name);
+    const res = await fn();
+    // console.info('[safeCall] OK', name);
+    return res;
+  }catch(err){
+    console.error('[safeCall] ERROR', name, err);
+    // show a small visible note in lowStockList area so user sees something
+    const errBox = document.getElementById('lowStockList') || document.body;
+    if(errBox && !document.getElementById('fireErr')){
+      const d = document.createElement('div'); d.id='fireErr';
+      d.style.color='orange'; d.style.marginTop='8px'; d.style.fontSize='0.95rem';
+      d.textContent = 'Firestore access error: ' + (err.message || err);
+      errBox.parentNode?.insertBefore(d, errBox.nextSibling);
+    }
+    throw err;
+  }
+}
+
+/** ========= Items ========= */
+async function loadItems(){
+  try {
+    // read the items collection under the current user's namespace
+    const qs = await col('items').orderBy('name').get();
+    state.items = qs.docs.map(d=>({id:d.id,...d.data()}));
+    renderItems();
+    refreshBillSelectors();
+    computeLowStock();
+
+    // Low stock alerts
+    for(const it of state.items){
+      if(it.qty <= (state.profile?.lowThreshold || 5)){
+        // only alert once per load
+        // (you can remove alerts for a production UX)
+        alert(`⚠️ Low stock alert: ${it.name} only ${it.qty} left!`);
+      }
+    }
+  } catch (err) {
+    console.error('[loadItems] error', err);
+    // Show friendly message only if permission denied (avoid leaking details)
+    if(err?.code === 'permission-denied'){
+      // Tell the user they must be signed in / have permission
+      // Do NOT auto-relax rules here — rules must be adjusted in console if needed.
+      console.warn('Permission denied when reading items. Make sure the signed-in user has access to their own /users/{uid}/items path and a user profile exists.');
+    } else {
+      console.warn('Failed to load items:', err && err.message ? err.message : err);
+    }
+    // Keep state.items as empty array to avoid crashes
+    state.items = state.items || [];
+    renderItems();
+    refreshBillSelectors();
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+$('#resetItemForm').onclick = () => {
+  $('#iName').value = '';
+  $('#iCategory').value = '';
+  $('#iPurchase').value = '';
+  $('#iPrice').value = '';
+  $('#iQty').value = '';
+  $('#iSku').value = '';
+  $('#editingId').value = '';
+};
+
+function renderItems(filter=''){
+  const tbody = $('#itemsTable tbody'); tbody.innerHTML='';
+  const catSel = $('#itemFilterCat'); const search = ($('#itemSearch').value || filter).toLowerCase();
+  // Populate category filter
+  const cats = Array.from(new Set(state.items.map(i=>i.category||''))).filter(Boolean).sort();
+  catSel.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+  const cat = catSel.value || '';
+  const list = state.items.filter(i=>{
+    const okSearch = !search || i.name.toLowerCase().includes(search) || (i.category||'').toLowerCase().includes(search);
+    const okCat = !cat || (i.category||'')===cat;
+    return okSearch && okCat;
+  });
+  for(const it of list){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${it.name} ${it.sku?`<span class="tag">${it.sku}</span>`:''}</td>
+      <td>${it.category||'-'}</td>
+      <td>${fmtMoney(it.price||0)}</td>
+      <td>${it.qty||0}</td>
+      <td class="no-print">
+        <button class="btn ghost" data-edit="${it.id}">Edit</button>
+        <button class="btn danger" data-del="${it.id}">Delete</button>
+      </td>`;
+    tbody.appendChild(tr);
+  }
+  // actions
+  tbody.onclick = async (e)=>{
+    const id = e.target.dataset.edit || e.target.dataset.del;
+    if(!id) return;
+    const it = state.items.find(x=>x.id===id);
+    if(e.target.dataset.edit){
+      $('#iName').value = it.name; $('#iCategory').value = it.category||''; $('#iPurchase').value = it.purchase||0;
+      $('#iPrice').value = it.price||0; $('#iQty').value = it.qty||0; $('#iSku').value = it.sku||'';
+      $('#editingId').value = it.id; window.scrollTo({top:0,behavior:'smooth'});
+    }else if(e.target.dataset.del){
+      if(confirm('Delete item?')){
+        await col('items').doc(it.id).delete();
+        await loadItems();
+      }
+    }
+  };
+}
+
+// SINGLE merged addItem handler (keeps update/add logic — duplicate removed)
+$('#addItem').onclick = async () => {
+  const name = $('#iName').value.trim();
+  if (!name) return alert('Name required');
+  const data = {
+    name,
+    category: $('#iCategory').value.trim(),
+    purchase: Number($('#iPurchase').value || 0),
+    price: Number($('#iPrice').value || 0),
+    qty: Number($('#iQty').value || 0),
+    sku: $('#iSku').value.trim()
+  };
+  const eid = $('#editingId').value;
+  if (eid) {
+    // Update existing item
+    await col('items').doc(eid).set(data, { merge: true });
+    alert('Item updated.');
+  } else {
+    // Add new item
+    await col('items').add(data);
+    alert('Item added.');
+  }
+  // reset form & reload items
+  $('#resetItemForm').click();
+  await loadItems();
+};
+
+$('#itemSearch').oninput = ()=>renderItems();
+$('#itemFilterCat').onchange = ()=>renderItems();
+$('#exportItems').onclick = ()=> exportCSV('items.csv', state.items.map(i=>({
+  name:i.name, category:i.category||'', purchase:i.purchase||0, price:i.price||0, qty:i.qty||0, sku:i.sku||''
+})));
+// ===== Import Items (CSV) =====
+$('#importItemsBtn').onclick = ()=> $('#importFile').click();
+
+$('#importFile').onchange = async (e)=>{
+  const file = e.target.files?.[0]; if(!file) return;
+  const text = await file.text();
+  const rows = text.split(/\r?\n/).filter(Boolean);
+  const headers = rows.shift().split(',').map(h=>h.trim().toLowerCase());
+  const need = ['name','category','purchase','price','qty','sku'];
+  for(const n of need){ if(!headers.includes(n)) return alert('CSV headers must include: '+need.join(',')); }
+  const toAdd = rows.map(r=>{
+    const cols = parseCSVSafe(r);
+    const obj = {};
+    headers.forEach((h,i)=> obj[h] = cols[i]??'');
+    return {
+      name: obj.name,
+      category: obj.category||'',
+      purchase: Number(obj.purchase||0),
+      price: Number(obj.price||0),
+      qty: Number(obj.qty||0),
+      sku: String(obj.sku||'')
+    };
+  }).filter(x=>x.name);
+  if(!toAdd.length) return alert('No valid rows found.');
+  if(!confirm(`Import ${toAdd.length} items?`)) return;
+  const batch = db.batch();
+  const coll = col('items');
+  toAdd.forEach(d=> batch.set(coll.doc(), d));
+  await batch.commit();
+  await loadItems();
+  alert('Import complete.');
+};
+
+// robust CSV line parser for quoted fields
+function parseCSVSafe(line){
+  const out=[], re=/(?:^|,)(?:"([^"]*(?:""[^"]*)*)"|([^",]*))/g; let m;
+  while(m=re.exec(line)){
+    out.push(m[1]?.replace(/""/g,'"') ?? m[2]);
+  }
+  return out;
+}
+/** ========= Low stock ========= */
+function computeLowStock(){
+  const th = Number(state.profile?.lowThreshold ?? 5);
+  const low = state.items.filter(i=>(i.qty||0) <= th);
+  const box = $('#lowStockList');
+  const badge = $('#lowStockBadge');
+  if(low.length){
+    badge.classList.remove('hidden');
+    box.innerHTML = low.map(x=>`⚠️ <b>${x.name}</b> only <b>${x.qty}</b> left`).join('<br>');
+  }else{
+    badge.classList.add('hidden');
+    box.textContent = 'All good. No low-stock items.';
+  }
+}
+
+
+
+
+// ===== Export Reorder CSV =====
+$('#exportReorder').onclick = ()=>{
+  const th = Number(state.profile?.lowThreshold ?? 5);
+  const low = state.items.filter(i=>(i.qty||0) <= th);
+  if(!low.length) return alert('No low-stock items.');
+  const rows = low.map(i=>({
+    name: i.name,
+    category: i.category||'',
+    current_qty: i.qty||0,
+    threshold: th,
+    order_qty: Math.max(1, th*2 - (i.qty||0))
+  }));
+  exportCSV('reorder_list.csv', rows);
+  alert('Reorder CSV exported.');
+};
+
+/** ========= Billing ========= */
+function refreshBillSelectors(){
+  const sel = $('#billItemSelect');
+  const search = $('#billSearch').value?.toLowerCase() || '';
+  const items = state.items.filter(i=>!search || i.name.toLowerCase().includes(search) || (i.sku||'').toLowerCase().includes(search));
+  sel.innerHTML = items.map(i=>`<option value="${i.id}">${i.name} — ${fmtMoney(i.price)} — Stock:${i.qty}</option>`).join('');
+}
+$('#billSearch').oninput = refreshBillSelectors;
+
+$('#addToCart').onclick = ()=>{
+  const id = $('#billItemSelect').value;
+  const qty = Math.max(1, Number($('#billQty').value||1));
+  const it = state.items.find(x=>x.id===id);
+  if(!it) return;
+  if(qty > (it.qty||0)) return alert('Not enough stock');
+  const existing = state.cart.find(c=>c.id===id);
+  if(existing){ existing.qty += qty; } else {
+    state.cart.push({id:it.id, name:it.name, price:it.price||0, purchase:it.purchase||0, qty});
+  }
+  $('#billQty').value = 1;
+  renderCart();
+};
+
+function renderCart(){
+  const tbody = $('#cartTable tbody'); tbody.innerHTML='';
+  let sub = 0;
+  for(const c of state.cart){
+    const line = (c.price||0)*c.qty;
+    sub += line;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${c.name}</td><td>${fmtMoney(c.price)}</td>
+      <td><input data-qty="${c.id}" type="number" min="1" value="${c.qty}" style="max-width:80px"></td>
+      <td>${fmtMoney(line)}</td>
+      <td><button class="btn danger" data-rem="${c.id}">Remove</button></td>`;
+    tbody.appendChild(tr);
+  }
+  const disc = Number($('#billDiscount').value||0);
+  const grand = Math.max(0, sub - disc);
+  $('#subTotal').textContent = fmtMoney(sub);
+  $('#discTotal').textContent = fmtMoney(disc);
+  $('#grandTotal').textContent = fmtMoney(grand);
+  // invoice preview
+  $('#invShop').textContent = state.profile?.shopName || 'My Shop';
+  $('#invDate').textContent = new Date().toLocaleString();
+  $('#invNo').textContent = 'INV-' + new Date().getTime().toString().slice(-8);
+  $('#invCustomer').textContent = ($('#customerName').value || 'Walk-in');
+  $('#invBody').innerHTML = state.cart.map(c=>`<tr><td>${c.name}</td><td align="right">${fmtMoney(c.price)}</td><td align="right">${c.qty}</td><td align="right">${fmtMoney(c.price*c.qty)}</td></tr>`).join('');
+  $('#invSub').textContent = fmtMoney(sub);
+  $('#invDisc').textContent = fmtMoney(disc);
+  $('#invGrand').textContent = fmtMoney(grand);
+  $('#invNotes').textContent = $('#billNotes').value || '';
+  // events
+  tbody.oninput = (e)=>{
+    const id = e.target.dataset.qty;
+    if(id){
+      const x = state.cart.find(c=>c.id===id);
+      x.qty = Math.max(1, Number(e.target.value||1));
+      renderCart();
+    }
+  };
+  tbody.onclick = (e)=>{
+    const id = e.target.dataset.rem;
+    if(id){
+      state.cart = state.cart.filter(c=>c.id!==id);
+      renderCart();
+    }
+  };
+}
+// ===== Barcode Billing =====
+$('#barcodeInput').addEventListener('keypress', (e)=>{
+  if(e.key === 'Enter'){
+    const code = e.target.value.trim();
+    if(!code) return;
+    const item = state.items.find(i => i.barcode === code);
+    if(item){
+      addToCart(item);
+    } else {
+      alert('Item not found for barcode: ' + code);
+    }
+    e.target.value = '';
+  }
+});
+
+// ===== Camera Scanner with Html5Qrcode =====
+const readerDiv = $('#reader');
+let html5QrCode;
+
+$('#startCameraScan').addEventListener('click', async ()=>{
+  if(readerDiv.style.display === 'block'){
+    // Stop camera
+    await html5QrCode.stop();
+    readerDiv.style.display = 'none';
+    return;
+  }
+  readerDiv.style.display = 'block';
+  if(!html5QrCode){
+    html5QrCode = new Html5Qrcode("reader");
+  }
+  html5QrCode.start(
+    { facingMode: "environment" }, 
+    { fps: 10, qrbox: 200 },
+    (decodedText)=>{
+      $('#barcodeInput').value = decodedText;
+      $('#barcodeInput').dispatchEvent(new KeyboardEvent('keypress', {key:'Enter'}));
+      html5QrCode.stop(); // stop after one successful scan
+      readerDiv.style.display = 'none';
+    }
+  );
+});
+// ===== WhatsApp share current invoice =====
+$('#shareWhatsApp').onclick = ()=>{
+  if(!state.cart.length) return alert('Cart empty');
+  const shop = state.profile?.shopName || 'My Shop';
+  const cust = ($('#customerName').value || 'Walk-in');
+  const lines = state.cart.map(c=>`${c.name} x${c.qty} = ₹${(c.price||0)*c.qty}`);
+  const sub = $('#subTotal').textContent;
+  const disc = $('#discTotal').textContent;
+  const grand = $('#grandTotal').textContent;
+  const msg = `*${shop}*\nCustomer: ${cust}\n\n${lines.join('\n')}\n\nSubtotal: ${sub}\nDiscount: ${disc}\n*Grand Total: ${grand}*\n\nThank you!`;
+  const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+};
+$('#billDiscount').oninput = renderCart;
+$('#billNotes').oninput = renderCart;
+$('#customerName').oninput = renderCart;
+$('#clearCart').onclick = ()=>{ state.cart=[]; renderCart(); };
+// ===== Draft bills (Hold/Resume) =====
+function draftKey(){ return `smartshop:drafts:${state.user?.uid||'anon'}`; }
+
+function listDrafts(){
+  const arr = JSON.parse(localStorage.getItem(draftKey())||'[]');
+  return Array.isArray(arr) ? arr : [];
+}
+function saveDraftToStorage(d){
+  const arr = listDrafts();
+  arr.unshift(d);
+  localStorage.setItem(draftKey(), JSON.stringify(arr.slice(0,30))); // keep last 30
+}
+function writeDraftsSelect(){
+  const sel = $('#draftsSelect'); if(!sel) return;
+  const arr = listDrafts();
+  sel.innerHTML = arr.length ? arr.map((d,i)=>(
+    `<option value="${i}">${d.name} — ${new Date(d.time).toLocaleString()}</option>`
+  )).join('') : `<option value="">No drafts</option>`;
+}
+
+$('#saveDraft').onclick = ()=>{
+  if(!state.cart.length) return alert('Cart empty');
+  const name = prompt('Draft name? (e.g., Ram - notebook)');
+  if(!name) return;
+  const draft = {
+    name,
+    time: Date.now(),
+    cart: state.cart,
+    billDiscount: Number($('#billDiscount').value||0),
+    billNotes: $('#billNotes').value||'',
+    customer: $('#customerName').value||'',
+  };
+  saveDraftToStorage(draft);
+  writeDraftsSelect();
+  alert('Draft saved.');
+};
+
+$('#loadDraft').onclick = ()=>{
+  const idx = Number($('#draftsSelect').value);
+  const arr = listDrafts(); if(!(arr[idx])) return alert('No draft selected');
+  const d = arr[idx];
+  state.cart = JSON.parse(JSON.stringify(d.cart||[]));
+  $('#billDiscount').value = d.billDiscount||0;
+  $('#billNotes').value = d.billNotes||'';
+  $('#customerName').value = d.customer||'';
+  renderCart();
+  alert('Draft loaded.');
+};
+
+$('#deleteDraft').onclick = ()=>{
+  const idx = Number($('#draftsSelect').value);
+  const arr = listDrafts(); if(!(arr[idx])) return alert('No draft selected');
+  if(!confirm('Delete this draft?')) return;
+  arr.splice(idx,1);
+  localStorage.setItem(draftKey(), JSON.stringify(arr));
+  writeDraftsSelect();
+  alert('Draft deleted.');
+};
+// ===== Customer Ledger =====
+async function addLedgerEntry(sale){
+  await col('ledger').doc(sale.billId).set({
+    billId: sale.billId,
+    customer: sale.customer||'',
+    amount: sale.grand||0,
+    date: sale.date,
+    settled: false
+  });
+}
+
+async function loadOpenLedger(){
+  const qs = await col('ledger').where('settled','==',false).orderBy('date','desc').get();
+  return qs.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+function showLedgerModal(list){
+  const modal = $('#ledgerModal'); const body = $('#ledgerBody');
+  body.innerHTML = '';
+  for(const l of list){
+    const d = l.date?.toDate?.() || new Date(l.date);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${l.customer||'-'}</td><td>${l.billId}</td><td>${d.toLocaleString()}</td>
+      <td>${fmtMoney(l.amount)}</td>
+      <td>
+        <button class="btn" data-settle="${l.id}">Mark Settled</button>
+        <button class="btn" data-remind="${l.customer||''}">Send Reminder</button>
+      </td>`;
+    body.appendChild(tr);
+  }
+  body.onclick = async (e)=>{
+    const id = e.target.dataset.settle; 
+    const cust = e.target.dataset.remind;
+
+    if(id){ 
+      await col('ledger').doc(id).set({settled:true}, {merge:true});
+      const list2 = await loadOpenLedger();
+      showLedgerModal(list2);
+    }
+
+    if(cust){
+      const msg = encodeURIComponent(`Dear ${cust}, your payment is pending. Please settle soon.`);
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+  };
+  modal.classList.remove('hidden');
+}
+$('#viewLedger').onclick = async ()=>{
+  const list = await loadOpenLedger();
+  showLedgerModal(list);
+};
+$('#closeLedger').onclick = ()=>$('#ledgerModal').classList.add('hidden');
+
+// integrate with saveBill:
+$('#saveBill').onclick = async ()=>{
+  if(!state.cart.length) return alert('Cart empty');
+  // save sale
+  const billId = 'B' + id();
+  let salesTotal = 0, profitTotal = 0;
+  const itemsSold = state.cart.map(c=>{
+    const line = (c.price||0)*c.qty;
+    const profit = ((c.price||0)-(c.purchase||0))*c.qty;
+    salesTotal += line; profitTotal += profit;
+    return {id:c.id, name:c.name, price:c.price, purchase:c.purchase, qty:c.qty, line, profit};
+  });
+  const discount = Number($('#billDiscount').value||0);
+  const grand = Math.max(0, salesTotal - discount);
+  const data = {
+    billId, date: firebase.firestore.Timestamp.now(),
+    items: itemsSold,
+    sales: salesTotal,
+    discount,
+    grand,
+    profit: profitTotal - discount, // discount reduces effective profit
+    customer: ($('#customerName').value || ''),
+    cashier: state.user.email || state.user.uid,
+    notes: $('#billNotes').value || ''
+  };
+  await col('sales').doc(billId).set(data);
+  // decrease stock atomically
+  const batch = db.batch();
+  for(const c of state.cart){
+    const ref = col('items').doc(c.id);
+    batch.update(ref, {qty: firebase.firestore.FieldValue.increment(-c.qty)});
+  }
+  // Inside #saveBill onclick, AFTER data object creation and BEFORE batch stock commit:
+const payLater = $('#payLater').checked;
+if(payLater){
+  await addLedgerEntry(data);
+}
+  await batch.commit();
+  // refresh
+  state.cart=[]; renderCart();
+  await loadItems(); await loadSales(); await computeKPIs(); await loadReports();
+  window.print(); // open print dialog
+  alert('Bill saved.');
+};
+
+/** ========= Sales History, Profit/Loss ========= */
+async function loadSales(){
+  const qs = await col('sales').orderBy('date','desc').limit(400).get();
+  state.sales = qs.docs.map(d=>({id:d.id,...d.data()}));
+  renderSales();
+}
+
+function renderSales(){
+  const tbody = $('#salesTable tbody'); tbody.innerHTML='';
+  const from = $('#salesFrom').value ? new Date($('#salesFrom').value) : null;
+  const to = $('#salesTo').value ? new Date($('#salesTo').value+'T23:59:59') : null;
+  const list = state.sales.filter(s=>{
+    const d = s.date?.toDate?.() || new Date(s.date);
+    return (!from || d>=from) && (!to || d<=to);
+  });
+  for(const s of list){
+    const d = s.date?.toDate?.() || new Date(s.date);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d.toLocaleString()}</td><td>${s.billId}</td>
+      <td>${s.items.map(x=>`${x.name}×${x.qty}`).join(', ')}</td>
+      <td>${fmtMoney(s.grand)}</td><td>${fmtMoney(s.profit)}</td><td>${s.cashier||'-'}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+$('#filterSales').onclick = renderSales;
+
+$('#exportSales').onclick = ()=>{
+  const rows = state.sales.map(s=>{
+    const d = s.date?.toDate?.() || new Date(s.date);
+    return {
+      date: d.toISOString(),
+      billId: s.billId,
+      items: s.items.map(x=>`${x.name}x${x.qty}`).join('|'),
+      sales: s.sales, discount: s.discount, grand: s.grand, profit: s.profit, cashier: s.cashier||''
+    };
+  });
+  exportCSV('sales.csv', rows);
+};
+
+/** ========= Dashboard KPIs ========= */
+async function computeKPIs(){
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0,10);
+  const monthStr = now.toISOString().slice(0,7);
+  let tSales=0,tProfit=0,mSales=0,mProfit=0;
+  for(const s of state.sales){
+    const d = s.date?.toDate?.() || new Date(s.date);
+    const dDay = d.toISOString().slice(0,10), dMonth = d.toISOString().slice(0,7);
+    if(dDay===todayStr){ tSales+=s.grand; tProfit+=s.profit; }
+    if(dMonth===monthStr){ mSales+=s.grand; mProfit+=s.profit; }
+  }
+  $('#kpiTodaySales').textContent = fmtMoney(tSales);
+  $('#kpiTodayProfit').textContent = fmtMoney(tProfit);
+  $('#kpiMonthSales').textContent = fmtMoney(mSales);
+  $('#kpiMonthProfit').textContent = fmtMoney(mProfit);
+}
+
+/** ========= Reports ========= */
+async function loadReports(){
+  // Daily last 14 days
+  const mapDay = {};
+  const today = new Date();
+  for(let i=13;i>=0;i--){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10); mapDay[key]=0;
+  }
+  for(const s of state.sales){
+    const d = (s.date?.toDate?.() || new Date(s.date)).toISOString().slice(0,10);
+    if(mapDay[d]!=null) mapDay[d]+=s.grand;
+  }
+  const labels = Object.keys(mapDay);
+  const values = Object.values(mapDay);
+  drawChart('chartDaily', {
+    type:'line',
+    data:{labels, datasets:[{label:'Sales (₹)', data:values, tension:.3}]},
+    options:{responsive:true, plugins:{legend:{display:false}}}
+  });
+
+  // Top products by qty
+  const agg = {};
+  for(const s of state.sales){
+    for(const it of s.items){
+      agg[it.name] = (agg[it.name]||0) + (it.qty||0);
+    }
+  }
+  const top = Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  drawChart('chartTop', {
+    type:'bar',
+    data:{labels:top.map(x=>x[0]), datasets:[{label:'Qty sold', data:top.map(x=>x[1])}]},
+    options:{responsive:true, plugins:{legend:{display:false}}}
+  });
+
+  // Totals
+  const totalSales = state.sales.reduce((a,b)=>a+(b.grand||0),0);
+  const totalProfit = state.sales.reduce((a,b)=>a+(b.profit||0),0);
+  $('#rTotalSales').textContent = fmtMoney(totalSales);
+  $('#rTotalProfit').textContent = fmtMoney(totalProfit);
+  $('#rBills').textContent = state.sales.length;
+}
+
+
+// ===== Daily Closing (Z Report) =====
+$('#dailyClose').onclick = async ()=>{
+  // compute today's totals
+  const todayStr = new Date().toISOString().slice(0,10);
+  let sales=0, profit=0, bills=0, tax=0;
+  for(const s of state.sales){
+    const d = (s.date?.toDate?.() || new Date(s.date)).toISOString().slice(0,10);
+    if(d===todayStr){ sales+= (s.grand||0); profit+= (s.profit||0); bills++; tax+= (s.taxAmt||0); }
+  }
+  const counted = Number(prompt(`Counted cash for ${todayStr}? (Grand totals, ₹)`, sales.toFixed(2))||0);
+  const diff = counted - sales;
+  const rec = { date: firebase.firestore.Timestamp.now(), day: todayStr, sales, profit, bills, tax, counted, diff };
+  await col('closings').doc('Z'+Date.now()).set(rec);
+  exportCSV(`closing_${todayStr}.csv`, [rec]);
+  alert(`Closing saved.\nExpected: ₹${sales.toFixed(2)}\nCounted: ₹${counted.toFixed(2)}\nDifference: ₹${diff.toFixed(2)}`);
+};
+
+function drawChart(id, cfg){
+  if(state.charts[id]){ state.charts[id].destroy(); }
+  state.charts[id] = new Chart(document.getElementById(id), cfg);
+}
+
+/** ========= Users & Roles ========= */
+async function loadMembers(){
+  const qs = await col('members').get();
+  const list = qs.docs.map(d=>({id:d.id,...d.data()}));
+  const div = $('#userList');
+  div.innerHTML = '<h4>Members</h4>' + (list.length? '':'<div class="muted">No workers yet.</div>') +
+    list.map(u=>`<div class="row" style="margin:6px 0"><span class="pill">${u.email}</span><span class="tag">${u.role}</span></div>`).join('');
+}
+
+$('#createWorker').onclick = async ()=>{
+  if((state.profile?.role||'owner')!=='owner') return alert('Only owner can create workers.');
+  const email=$('#wEmail').value.trim(), pass=$('#wPass').value;
+  if(!email || !pass) return alert('Enter email & password');
+  // Use a secondary app to avoid switching current session
+  const secondary = firebase.initializeApp(firebaseConfig, 'Secondary');
+  const secondaryAuth = secondary.auth();
+  try{
+    const cred = await secondaryAuth.createUserWithEmailAndPassword(email, pass);
+    await col('members').doc(cred.user.uid).set({email, role:'worker', createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    // Store role profile for worker
+    await db.collection('users').doc(cred.user.uid).set({role:'worker', shopName: state.profile.shopName, lowThreshold: state.profile.lowThreshold}, {merge:true});
+    alert('Worker created.');
+    await loadMembers();
+  }catch(e){ alert(e.message); }
+  await secondary.delete();
+};
+
+/** ========= Global Search ========= */
+$('#globalSearch').oninput = ()=>{
+  const q = $('#globalSearch').value.toLowerCase();
+  renderItems(q);
+  $('#billSearch').value = q; refreshBillSelectors();
+};
+
+/** ========= CSV Export Helper ========= */
+function exportCSV(filename, rows){
+  const headers = Object.keys(rows[0]||{});
+  const csv = [headers.join(','), ...rows.map(r=>headers.map(h=>JSON.stringify(r[h]??'')).join(','))].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), {href:url, download:filename});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+/** ========= Boot ========= */
+async function boot(){
+  // load what we can, but tolerate permission failures per-collection
+  try {
+    await loadItems(); // loads items for the current user namespace
+  } catch(e){
+    console.error('Boot: loadItems failed', e);
+  }
+
+  try {
+    await loadSales();
+  } catch(e){
+    console.error('Boot: loadSales failed', e);
+  }
+
+  try {
+    await computeKPIs();
+  } catch(e){
+    console.error('Boot: computeKPIs failed', e);
+  }
+
+  try {
+    await loadReports();
+  } catch(e){
+    console.error('Boot: loadReports failed', e);
+  }
+
+  try {
+    await loadMembers();
+  } catch(e){
+    console.error('Boot: loadMembers failed', e);
+  }
+
+  // tab switching and role gating
+  $$('.tabbar .btn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab, b));
+  applyRoleGates();
+}
+
+function switchTab(name, btn){
+  // Remove active class from all tab buttons
+  $$('.tabbar .btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+
+  // List of tabs we have in the DOM
+  const tabs = ['dashboard','items','billing','sales','reports','users'];
+
+  tabs.forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if(el){ // only toggle if element exists
+      el.classList.toggle('hidden', t !== name);
+    }
+  });
+}
+
+function applyRoleGates(){
+  const role = state.profile?.role || 'owner';
+  // Workers: hide profit figures & reports totals
+  const profitEls = ['#kpiTodayProfit','#kpiMonthProfit','#rTotalProfit'].map(s=>document.querySelector(s)?.closest('.card')||document.querySelector(s));
+  profitEls.forEach(el=>{ if(!el) return; el.style.display = (role==='worker') ? 'none' : ''; });
+  // Hide Users tab for workers
+  const usersBtn = document.querySelector('[data-tab="users"]');
+  if(usersBtn) usersBtn.style.display = (role==='worker') ? 'none' : '';
+  // In sales table, hide profit column for workers
+  const thead = document.querySelector('#salesTable thead tr');
+  if(thead){
+    const ths = thead.children;
+    if(role==='worker' && ths[4]){ ths[4].style.display='none'; }
+    else if(ths[4]){ ths[4].style.display=''; }
+  }
+}
+
+/** ========= Live Hooks ========= */
+document.addEventListener('input', (e)=>{
+  if(e.target.id==='billItemSelect' || e.target.id==='billQty'){ /* no-op */ }
+});
+
+/** ========= Initial Visible States ========= */
+document.getElementById('invDate').textContent = new Date().toLocaleString();
+document.getElementById('invNo').textContent = 'INV-' + new Date().getTime().toString().slice(-8); 
+
+
+
+
+// ===== Keyboard Shortcuts =====
+document.addEventListener('keydown', (e) => {
+  // Ignore when typing in inputs or textarea
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+  // --- Quick Actions ---
+  if (e.key === 'F2') { e.preventDefault(); $('#billSearch').focus(); }   // Search Bill
+  if (e.key === 'F4') { e.preventDefault(); $('#addToCart').click(); }   // Add to Cart
+  if (e.key === 'F9') { e.preventDefault(); $('#saveBill').click(); }    // Save Bill
+  if (e.key === 'Escape') { e.preventDefault(); $('#clearCart').click(); } // Clear Cart
+
+  // --- Ctrl + Keys ---
+  if (e.ctrlKey && e.key.toLowerCase() === 'n') { e.preventDefault(); $('#newBill')?.click(); } // New Bill (nullable)
+  if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); $('#saveBill').click(); } // Save Bill
+  if (e.ctrlKey && e.key.toLowerCase() === 'p') { e.preventDefault(); $('#printBill')?.click(); } // Print Bill (nullable)
+  if (e.ctrlKey && e.key.toLowerCase() === 'd') { e.preventDefault(); $('#deleteItem')?.click(); } // Delete Item (nullable)
+
+  // --- Alt + Keys ---
+  if (e.altKey && e.key.toLowerCase() === 'h') { e.preventDefault(); /* help modal not present in DOM */ } // Help
+  if (e.altKey && e.key.toLowerCase() === 'c') { e.preventDefault(); $('#customerSearch')?.focus(); } // Customer Search
+  if (e.altKey && e.key.toLowerCase() === 'i') { e.preventDefault(); $('#invNo')?.focus(); } // Invoice Number Focus
+
+  // --- Shift + Keys ---
+  if (e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); $('#addCustomer')?.click(); } // Add Customer
+  if (e.shiftKey && e.key.toLowerCase() === 'r') { e.preventDefault(); $('#refreshPage')?.click(); } // Refresh Page
+  if (e.shiftKey && e.key.toLowerCase() === 'x') { e.preventDefault(); $('#logout')?.click(); } // Logout
+
+  // --- Function Keys (Optional) ---
+  if (e.key === 'F5') { e.preventDefault(); $('#refreshPage')?.click(); }  // Refresh (custom)
+  if (e.key === 'F6') { e.preventDefault(); $('#customerSearch')?.focus(); } // Customer search
+  if (e.key === 'F7') { e.preventDefault(); $('#discount')?.focus(); } // Apply discount
+  if (e.key === 'F8') { e.preventDefault(); /* payment modal not present in DOM */ } // Open Payment
+});
+
+</script>
+
+<!-- Optional: Firestore Security Rules (copy into Firebase console)
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwnerOrWorker(uid) {
+      // Allow owner/worker to access only their own shop data
+      return request.auth != null && request.auth.uid == uid;
+    }
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /items/{doc} {
+        allow read, write: if isOwnerOrWorker(uid);
+      }
+      match /sales/{doc} {
+        allow read, write: if isOwnerOrWorker(uid);
+      }
+      match /members/{doc} {
+        allow read, write: if isOwnerOrWorker(uid);
+      }
+    }
+  }
+}
+-->
+
+</body>
+</html>
